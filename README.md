@@ -31,4 +31,10 @@ ollama pull qwen3:4b
 
 Sign in with `manager` / `manager` or `sales` / `sales`.
 
+The backend fills an empty database with a year of generated shop history. To regenerate it so the history ends today (e.g. right before a recording):
+
+```sh
+cd backend && ./mvnw spring-boot:run -Dspring-boot.run.arguments=--erp.seed.mode=reset
+```
+
 The model is set with `ERP_AI_MODEL` (default `qwen3:4b`; e.g. `qwen3:8b`, `qwen3:14b`).
