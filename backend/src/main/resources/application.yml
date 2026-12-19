@@ -1,0 +1,54 @@
+# Local-dev defaults. Every secret can be overridden with an environment variable.
+spring:
+  application:
+    name: erp-qwen-computer-parts-shop-backend
+
+  datasource:
+    url: ${ERP_DB_URL:jdbc:postgresql://localhost:5432/erp_qwen_computer_parts_shop_demo}
+    username: ${ERP_DB_APP_USER:erp_qwen_computer_parts_shop_app}
+    password: ${ERP_DB_APP_PASSWORD:mythic_app_dev}
+
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc.time_zone: UTC
+
+  flyway:
+    schemas: public,auth
+    default-schema: public
+
+  # Ollama via its OpenAI-compatible API. Nothing is called at startup,
+  # so the backend runs fine while Ollama is off.
+  ai:
+    openai:
+      base-url: ${ERP_AI_BASE_URL:http://localhost:11434}
+      api-key: ${ERP_AI_API_KEY:ollama}
+      chat:
+        options:
+          model: ${ERP_AI_MODEL:qwen3:4b}
+          temperature: 0.1
+
+server:
+  port: 8080
+
+erp:
+  jwt:
+    # HMAC-SHA256 key, at least 32 bytes. Override in any non-local setup.
+    secret: ${ERP_JWT_SECRET:local-dev-only-mythic-chipworks-jwt-secret-change-me}
+    ttl: 8h
+  # Read-only login used only for AI-generated SQL.
+  ai-datasource:
+    url: ${spring.datasource.url}
+    username: ${ERP_DB_AI_USER:erp_qwen_computer_parts_shop_ai_readonly}
+    password: ${ERP_DB_AI_PASSWORD:mythic_ai_readonly_dev}
+  cors:
+    allowed-origins: ${ERP_CORS_ORIGINS:http://localhost:4300}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health

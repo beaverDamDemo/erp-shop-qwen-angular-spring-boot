@@ -1,0 +1,130 @@
+# ERP Shop + Local Qwen — Project Spec
+
+Status: **scaffold done** (backend, frontend, database, login). Next: business schema and seed data. This file records every decision made so far. Read it before starting work.
+
+## 1. Goal
+
+A portfolio demo ERP for a small **computer parts shop**. It has a classic ERP UI and an **AI assistant powered by a local Qwen model** that answers plain-English questions about the shop's data.
+
+- Runs **only on localhost**. It won't be deployed, but it is built as if it could be deployed for a real small business.
+- The final result is shown through a **screen recording / screenshots**.
+- Example questions the assistant must handle:
+  - "Who was the customer that bought about 1 month ago 10 units of X from us?"
+  - "Which of our items uses a 120 mm x 20 mm 12V fan?"
+  - "Find me a white computer case that was sold in the past week."
+
+## 2. Domain
+
+- Computer parts shop that **also sells its own pre-built PCs**.
+- Pre-built PCs have a **bill of materials** (case, fans, PSU, CPU, ...), so "which items use part X" questions have real data behind them.
+- Products have **category-specific attributes** (colour, size, voltage, form factor, wattage, ...) that are searchable by the AI.
+- UI and data: **English only**. Currency: **EUR**.
+
+## 3. Tech stack
+
+| Layer | Choice |
+|---|---|
+| Frontend | Angular (CLI 22.x) + **Angular Material** (layout, forms, dialogs, tabs) + **AG Grid Community** (MIT, all data tables) |
+| Backend | Spring Boot (Java 25) + Spring Data JPA + Flyway + Spring Security + Spring AI |
+| Database | PostgreSQL 17.9 in the **existing Docker container `pg_db_local`** (port 5432) |
+| LLM | **Ollama** (already installed, port 11434), using its OpenAI-compatible API at `/v1` |
+| Model | Qwen, sized for a **12 GB GPU**: `qwen3:8b` as the default; `qwen3:4b` as the lighter option, `qwen3:14b` as the stronger one. The model is a config setting. |
+| Build | **Maven** for the backend, npm/Angular CLI for the frontend |
+| Auth | Spring Security with **JWT** tokens |
+| Version control | Git repository at the project root, branch `main` |
+
+- Atomic Chat is **not used**. The backend talks to Ollama directly. Keep the LLM connection OpenAI-compatible so the provider can be swapped by changing config.
+- Installed versions (checked 2026-12-19): Java 25, Node 24.15, npm 12.2, Angular CLI 22.3.2, Docker 29.9, Ollama 0.40.24.
+- **No Qwen models are downloaded in Ollama yet.**
+
+## 4. Naming
+
+- Fictional shop name: **Mythic Chipworks**. It appears only in the UI and data, never in folder, package or database names.
+- Project (root) folder: `erp-shop-qwen-angular-spring-boot`. The root name carries the description, so the subfolders are short.
+- Names that live outside the project folder (the shared Postgres container, IDE project names) stay **long and descriptive**. The following names are confirmed:
+
+| Part | Confirmed name |
+|---|---|
+| Frontend folder | `frontend/` (Angular project name: `erp-qwen-computer-parts-shop-frontend`) |
+| Backend folder | `backend/` (Maven artifactId: `erp-qwen-computer-parts-shop-backend`) |
+| Database | `erp_qwen_computer_parts_shop_demo` |
+| Database login for the app | `erp_qwen_computer_parts_shop_app` |
+| Read-only database login for the AI | `erp_qwen_computer_parts_shop_ai_readonly` |
+| Java package | `com.portfolio.erpqwen.computerpartsshop` |
+
+Database names use underscores, not dashes (dashes would need quoting), and stay within Postgres's 63-character limit.
+
+## 5. Database
+
+- A **separate database** inside `pg_db_local`, completely isolated from the other projects' databases. Created by `database/setup.sh` (safe to rerun).
+- Its own login for the app, plus a **read-only login used only by the AI**, so AI-generated SQL can never change data.
+- The AI login: `SELECT` on schema `public` only (also for future tables), `default_transaction_read_only = on`, `statement_timeout = 5s`.
+- Login data (`auth.app_user`) lives in a separate **`auth` schema the AI cannot see**. Business tables go in `public`.
+- Schema managed with Flyway migrations, run by the app login.
+- Local-dev passwords are defaults in `application.yml` / `setup.sh`, overridable by environment variables (`ERP_DB_APP_PASSWORD`, `ERP_DB_AI_PASSWORD`, `ERP_JWT_SECRET`, `ERP_AI_MODEL`, ...).
+
+## 5a. Login
+
+- JWT (HS256), 8 h lifetime, issued by `POST /api/auth/login`; all other `/api` calls need `Authorization: Bearer`.
+- Demo users created on first start: `manager` / `manager` (Morgan Reyes, MANAGER) and `sales` / `sales` (Sam Okafor, SALES).
+- The frontend runs on **port 4300** (4200 is taken by another project); it calls `/api/...` and the Angular dev server proxies that to `localhost:8080`.
+
+## 5b. Local machine notes
+
+- **Avast HTTPS scanning** re-signs TLS certificates. Node already trusts it (`NODE_EXTRA_CA_CERTS`); Java/Maven needs `MAVEN_OPTS=-Djavax.net.ssl.trustStoreType=Windows-ROOT` or downloads fail with "PKIX path building failed".
+
+## 6. Seed data (generated)
+
+| Entity | Volume |
+|---|---|
+| Products | ~1000, each with stock on hand; some are pre-built PCs with a bill of materials |
+| Suppliers | 4 |
+| Customers | ~150, generic international names, mix of businesses and individuals |
+| Sales invoices | ~500 over the last 12 months, 1–6 lines each, weighted towards popular items |
+| Supplier deliveries (purchases) | ~60–100, so every product has delivery history |
+
+- **Backdated history:** the data must look like a shop that has been running for about a year. Every date (invoice dates, delivery dates, stock movements, customer "created" dates, audit timestamps) is generated going back up to ~12 months from the day the data is loaded, never left as the real insert time.
+- The dates are anchored to the day of seeding, so relative-time questions ("about 1 month ago", "past week") always have data. One command wipes the data and seeds it again, which moves the history up to the current date (e.g. right before a recording).
+- The seed is random but reproducible (fixed random seed), so the same products/customers come back each time; only the dates shift.
+- Stock on hand must agree with the history: deliveries minus sales.
+- **Products use real brand and model names** (e.g. Noctua, AMD, Corsair, Fractal Design). The shop's own pre-built PCs get Mythic Chipworks model names.
+- The fictional shop is called **Mythic Chipworks**.
+
+## 7. Modules / screens
+
+- **Login**: Spring Security with token auth and 2 seeded demo users (e.g. Manager, Sales). No user-management screen.
+- **Home overview** (not an admin panel): today's/recent sales, low-stock warnings, recent deliveries.
+- **Products / Inventory**: an AG Grid list with filtering.
+- **Product detail page** (the main screen):
+  - Header: name, SKU, category, price, **stock on hand**, attributes
+  - **Deliveries tab**: supplier, delivery date, quantity, purchase price
+  - **Sales history tab**: date, customer, quantity, price, link to the invoice
+  - **Parts tab**: the parts list (for pre-built PCs) or "used in" (for parts)
+- **Customers**, **Suppliers**, **Sales invoices**, **Supplier deliveries / purchases**, **Stock movements**
+- **AI Assistant**: a chat panel available from anywhere in the app.
+- **No separate admin panel.**
+
+## 8. AI assistant design
+
+- **Main approach: tool calling.** The backend exposes typed functions to Qwen (e.g. `searchProducts(category, attributes)`, `searchSales(product, quantity, dateFrom, dateTo)`, `findProductsUsingComponent(spec)`). Qwen picks a tool and fills in the parameters, and the backend runs a safe query. Fuzzy dates ("about 1 month ago") become a date range with a margin.
+- **Fallback: read-only text-to-SQL** (`SELECT` only) through the read-only login, for questions no tool covers.
+- **The response is structured**: a text answer, plus result items as entity references (type + id), plus which tool or SQL was used.
+- **The UI shows the results as clickable cards/rows**. Clicking one navigates to that entity's page (product, invoice, customer...).
+- The UI also shows **which tool or SQL the assistant ran**, for transparency in the recording.
+- A possible later step: the assistant can trigger **navigation and filtering only**. It **never changes data**.
+
+## 9. Resolved decisions
+
+1. The names in section 4 are confirmed: short `frontend/` and `backend/` folders, long names for the database, logins, package and build metadata.
+2. The fictional shop is called **Mythic Chipworks** (title only).
+3. Use `qwen3:8b` as the default model for the portfolio demo.
+4. Angular CLI is updated to 22.3.2.
+
+## 10. Next steps
+
+1. ~~The user renames the project folder and reopens it in VS Code.~~ Done.
+2. ~~Settle the remaining open questions.~~ Done (Maven, git, real brands, backdated seed, JWT).
+3. ~~Scaffold the backend, frontend, database and the user/login setup.~~ Done (Spring Boot 4.2.1, Spring AI 2.1.1, Angular 22.3, Material 22.3, AG Grid 37).
+4. Build the schema and the seed data generator.
+5. Build the ERP screens.
+6. Integrate the AI assistant with Ollama/Qwen and test it on the example questions.
