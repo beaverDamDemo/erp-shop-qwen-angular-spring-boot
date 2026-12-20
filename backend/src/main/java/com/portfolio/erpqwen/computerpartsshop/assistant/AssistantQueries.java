@@ -187,6 +187,38 @@ class AssistantQueries {
     record Page<T>(List<T> rows, long total) {
     }
 
+    /** A category's code and name, or a supplier's id (as text) and name. */
+    record Named(String key, String name) {
+    }
+
+    /** Categories by code ("GPU", "gpus") or, if no code matches, by part of the name ("graphics"). */
+    List<Named> findCategories(String text) {
+        String code = text.trim().toUpperCase(Locale.ROOT);
+        String singular = code.endsWith("S") ? code.substring(0, code.length() - 1) : code;
+        return jdbc.sql("""
+                SELECT code, name FROM category
+                WHERE upper(code) IN (:code, :singular)
+                   OR (NOT EXISTS (SELECT 1 FROM category WHERE upper(code) IN (:code, :singular))
+                       AND name ILIKE :like)
+                ORDER BY code
+                """)
+                .param("code", code)
+                .param("singular", singular)
+                .param("like", "%" + text.trim() + "%")
+                .query((rs, n) -> new Named(rs.getString("code"), rs.getString("name")))
+                .list();
+    }
+
+    /** Suppliers whose name contains all the given words. */
+    List<Named> findSuppliers(String text) {
+        Where where = new Where();
+        where.words("s.name", text);
+        return jdbc.sql("SELECT s.id, s.name FROM supplier s" + where.sql() + " ORDER BY s.name LIMIT 5")
+                .params(where.params)
+                .query((rs, n) -> new Named(Long.toString(rs.getLong("id")), rs.getString("name")))
+                .list();
+    }
+
     private static void putIfSet(Map<String, String> map, String key, Integer value) {
         if (value != null) {
             map.put(key, value.toString());

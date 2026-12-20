@@ -60,6 +60,7 @@ final class AssistantTools {
     private final ReadOnlySql readOnlySql;
     private final AssistantTrace trace;
     private final LocalDate today;
+    private final PageLinks pageLinks;
     private final NumberFormat eur = NumberFormat.getCurrencyInstance(Locale.forLanguageTag("en-IE"));
 
     AssistantTools(AssistantQueries queries, ReadOnlySql readOnlySql, AssistantTrace trace, LocalDate today) {
@@ -67,6 +68,7 @@ final class AssistantTools {
         this.readOnlySql = readOnlySql;
         this.trace = trace;
         this.today = today;
+        this.pageLinks = new PageLinks(queries::findCategories, queries::findSuppliers);
     }
 
     @Tool(name = "findProducts", description = """
@@ -215,6 +217,7 @@ final class AssistantTools {
             counts, suppliers, deliveries, stock movements or a customer's details. Tables:
             """ + SQL_SCHEMA + """
 
+            Match names loosely, e.g. supplier.name ILIKE '%gryphon%', never with =. \
             Money is EUR; total_gross and line_total include 20 % VAT. Specs are in product.attributes \
             (e.g. attributes->>'color'). To make results clickable, select ids as product_id, customer_id, \
             invoice_id, supplier_id or delivery_id together with a name. At most 50 rows are returned.""")
@@ -232,6 +235,48 @@ final class AssistantTools {
             trace.record("runSql", args, statement, SqlResultItems.from(rows), rows.size());
             trace.table(rows);
             return Map.of("rowCount", rows.size(), "rows", rows);
+        });
+    }
+
+    @Tool(name = "openPage", description = """
+            Open a page of the ERP on the user's screen with its filters set, so the user sees the full list. Use \
+            when the user asks to show, open, list or go to something, e.g. 'show me the unpaid invoices', 'open \
+            low-stock graphics cards', 'deliveries from Gryphon this month', 'take me to receive a delivery'. Set \
+            only the filters the user asked for. You do not see the page's rows.""")
+    public Object openPage(
+            @ToolParam(description = "The page: " + PageLinks.PAGES
+                    + " (receive-delivery is the form for entering a supplier delivery)") String page,
+            @ToolParam(required = false, description = "List search text, e.g. a product, customer, supplier or "
+                    + "invoice name or number. Not for categories, statuses or dates.") String search,
+            @ToolParam(required = false, description = "products only. Category code: " + CATEGORY_CODES)
+            String category,
+            @ToolParam(required = false, description = "products only. true = only products at or below their "
+                    + "reorder level (low stock)") Boolean lowStock,
+            @ToolParam(required = false, description = "products only. prebuilt = our pre-built PCs, parts = "
+                    + "everything else") String productType,
+            @ToolParam(required = false, description = "customers only. BUSINESS or INDIVIDUAL") String customerType,
+            @ToolParam(required = false, description = "invoices only. OPEN (unpaid) or PAID") String invoiceStatus,
+            @ToolParam(required = false, description = "invoices, deliveries, stock-movements only. today, 7d, 30d "
+                    + "or 12m (the last 7 days, 30 days or 12 months)") String period,
+            @ToolParam(required = false, description = "deliveries only. The supplier's name") String supplier,
+            @ToolParam(required = false, description = "stock-movements only. in (deliveries), out (sales) or "
+                    + "assembly") String movementKind) {
+        Map<String, Object> args = args("page", page, "search", search, "category", category, "lowStock", lowStock,
+                "productType", productType, "customerType", customerType, "invoiceStatus", invoiceStatus,
+                "period", period, "supplier", supplier, "movementKind", movementKind);
+        return run("openPage", args, () -> {
+            PageLinks.Result link = pageLinks.build(new PageLinks.Request(page, search, category, lowStock,
+                    productType, customerType, invoiceStatus, period, supplier, movementKind));
+            trace.navigate(link.navigation());
+            trace.record("openPage", args, null, List.of(), 0);
+            Map<String, Object> result = new LinkedHashMap<>();
+            result.put("opened", link.navigation().label());
+            if (!link.ignored().isEmpty()) {
+                result.put("ignoredFilters", link.ignored());
+            }
+            result.put("note", "The page is now open on the user's screen. You cannot see its rows: tell the user "
+                    + "in one sentence what you opened, without naming rows or counting them.");
+            return result;
         });
     }
 

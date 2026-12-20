@@ -76,7 +76,17 @@ class ReadOnlySql implements DisposableBean {
         }
         // A data-changing CTE (WITH x AS (DELETE ...) SELECT ...) passes this check, but the
         // login's read-only transactions and missing write grants reject it in the database.
-        return statement;
+        return looseIlike(statement);
+    }
+
+    /**
+     * Small models write name = 'Gryphon' or name ILIKE 'Gryphon' when they mean "contains
+     * Gryphon", and then report that nothing exists. Both only match the exact full name, so a
+     * name column compared with a plain text becomes ILIKE '%Gryphon%'.
+     */
+    static String looseIlike(String statement) {
+        String names = statement.replaceAll("(?i)\\b((?:\\w+\\.)?\\w*name)\\s*=\\s*'([^'%_]+)'", "$1 ILIKE '%$2%'");
+        return names.replaceAll("(?i)(\\bILIKE\\s+)'([^'%_]+)'", "$1'%$2%'");
     }
 
     /** Numbers, text and booleans as they are; dates, JSON, arrays and the rest as strings. */

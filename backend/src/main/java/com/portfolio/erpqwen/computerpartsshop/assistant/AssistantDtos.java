@@ -23,8 +23,16 @@ public final class AssistantDtos {
      * The assistant's reply: the text answer, the records it found (shown as clickable cards)
      * and every tool call it made, so the UI can show how the answer was reached.
      */
-    public record AskResponse(String answer, List<ResultItem> results, TableData table, List<ToolStep> steps,
-            String model, long durationMs) {
+    public record AskResponse(String answer, List<ResultItem> results, TableData table, Navigation navigation,
+            List<ToolStep> steps, String model, long durationMs) {
+    }
+
+    /**
+     * A page the assistant opened for the user: the app route, its filters as query parameters
+     * (as the list pages keep them in the URL) and a short description such as
+     * "Products · Graphics cards · low stock".
+     */
+    public record Navigation(String path, Map<String, String> queryParams, String label) {
     }
 
     /** The rows of the last SQL query, for answers whose rows cannot be shown as cards (totals, rankings). */

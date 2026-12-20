@@ -17,7 +17,7 @@ Mythic Chipworks is a made-up shop that sells computer parts and assembles its o
 - **Overview**: today's and this week's sales, unpaid invoices, low stock, a 30-day sales chart and the latest documents.
 - **Products, customers, suppliers, sales invoices, supplier deliveries and stock movements**: searchable, filterable lists (filters are kept in the URL, so every view can be linked to) and a detail page for every record.
 - **Receive delivery**: enter the goods a supplier brought in. Prices are prefilled from the last purchase, a product never stocked before can be created on the spot, and saving adds the units to stock.
-- **AI assistant**: answers questions about the shop's data, such as "who bought this a month ago?" or "which of our PCs use this fan?", with links to the records it used.
+- **AI assistant**: answers questions about the shop's data, such as "who bought this a month ago?" or "which of our PCs use this fan?", with links to the records it used. It can also open a list for you with the filters set ("show me the unpaid invoices from the last 30 days").
 
 The database holds about 1,000 products and a year of generated sales and deliveries.
 
@@ -80,5 +80,6 @@ Open it with **Ask the assistant** in the top bar. It answers questions such as 
 
 - The model calls typed tools (`findProducts`, `findSales`, `findProductsUsingComponent`) that run fixed, parameterised SQL; for anything else it writes a `SELECT` (`runSql`) that runs on a read-only database login.
 - The records it finds appear as clickable cards; **How I found this** shows every tool call, its arguments and the SQL.
+- It can also open a page for you with its filters set (`openPage`): "Open the unpaid invoices from the last 30 days" switches the main screen to the invoice list filtered to unpaid invoices from the last 30 days.
 - The model is set with `ERP_AI_MODEL` (default `erp-qwen3:4b`). Ollama's default context window (4096 tokens) is too small for the tools and their results and silently drops half the conversation, hence the Modelfile. For another size, copy the Modelfile, change `FROM` (e.g. `qwen3:8b`) and set `ERP_AI_MODEL` to the new name.
 - Answers take about 10–45 seconds on a 12 GB GPU: Qwen 3 thinks before each tool call.

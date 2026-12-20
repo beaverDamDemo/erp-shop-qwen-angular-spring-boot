@@ -90,7 +90,7 @@ class AssistantService {
                 : response.getResult().getOutput().getText();
         logUsage(response, millis, trace);
         return new AskResponse(clean(answer), trace.results(), trace.results().isEmpty() ? trace.table() : null,
-                trace.steps(), model, millis);
+                trace.navigation(), trace.steps(), model, millis);
     }
 
     /** Can the model server be reached, and is the configured model downloaded? */
@@ -116,10 +116,15 @@ class AssistantService {
                 result. If the tools find nothing, say so plainly and suggest how to rephrase.
 
                 Which tool to use:
+                - The user asks to show, open, list or go to something ("show me the unpaid invoices", "open the \
+                low-stock graphics cards", "list the deliveries from Gryphon", "take me to receive a delivery"): \
+                openPage. It opens that page on the user's screen with the filters set. Then say in one sentence \
+                what you opened; you do not see its rows, so do not name any or say how many there are.
                 - Who bought what, or what was sold when: findSales.
                 - Which products use, contain or include a part (a fan size, a CPU, a case): findProductsUsingComponent.
                 - Products, specs, prices, stock: findProducts.
-                - Anything else (totals, rankings, counts, suppliers, deliveries, customer details): runSql.
+                - Anything else that needs a computed answer (totals, rankings, counts, supplier or customer \
+                details): runSql.
                 For a vague time like "about a month ago" use aroundDaysAgo; for "in the past week" use withinLastDays.
 
                 Reply in plain English in one to three short sentences and name the customers, products or invoices \

@@ -32,10 +32,18 @@ export interface TableData {
   rows: unknown[][];
 }
 
+/** A page the assistant opened: route, list filters (query parameters) and a short description. */
+export interface Navigation {
+  path: string;
+  queryParams: Record<string, string>;
+  label: string;
+}
+
 export interface AskResponse {
   answer: string;
   results: ResultItem[];
   table: TableData | null;
+  navigation: Navigation | null;
   steps: ToolStep[];
   model: string;
   durationMs: number;

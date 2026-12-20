@@ -1,15 +1,17 @@
-import { Component, computed, input } from '@angular/core';
+import { Component, computed, inject, input } from '@angular/core';
 import { MatExpansionModule } from '@angular/material/expansion';
 import { MatIconModule } from '@angular/material/icon';
 import { RouterLink } from '@angular/router';
 import { type AskResponse, ENTITY_ICONS, entityLink, type ToolStep } from '../../core/api/assistant';
 import { formatEur } from '../../shared/format';
+import { PageOpener } from './page-opener';
 
 const TOOL_LABELS: Record<string, string> = {
   findProducts: 'Product search',
   findSales: 'Sales search',
   findProductsUsingComponent: 'Which products use a part',
   runSql: 'SQL query (read-only login)',
+  openPage: 'Open a page with filters',
 };
 
 const MAX_TABLE_ROWS = 15;
@@ -28,6 +30,16 @@ const MAX_TABLE_ROWS = 15;
         }
       }
     </p>
+
+    @if (response().navigation; as nav) {
+      <button type="button" class="opened" (click)="pages.open(nav)" title="Open this page again">
+        <mat-icon>open_in_browser</mat-icon>
+        <span class="opened-text">
+          <span class="opened-label">Opened</span>
+          <span class="opened-page">{{ nav.label }}</span>
+        </span>
+      </button>
+    }
 
     @if (response().results.length) {
       <div class="results" role="list" aria-label="Records found">
@@ -116,6 +128,8 @@ const MAX_TABLE_ROWS = 15;
           <div class="step-result">
             @if (step.error) {
               <mat-icon>error</mat-icon> {{ step.error }}
+            } @else if (step.tool === 'openPage') {
+              Page opened
             } @else {
               {{ step.rowCount }} {{ step.rowCount === 1 ? 'row' : 'rows' }}
             }
@@ -130,6 +144,16 @@ const MAX_TABLE_ROWS = 15;
   styles: `
     :host { display: block; }
     .answer { margin: 0 0 10px; white-space: pre-line; line-height: 1.45; }
+    .opened {
+      display: flex; gap: 10px; align-items: center; width: 100%; margin-bottom: 8px; padding: 8px 10px;
+      border: 1px solid var(--mat-sys-primary); border-radius: 8px; cursor: pointer; text-align: left;
+      background: var(--mat-sys-primary-container); color: var(--mat-sys-on-primary-container); font: inherit;
+    }
+    .opened:hover, .opened:focus-visible { background: var(--mat-sys-surface-container-high); }
+    .opened mat-icon { flex: none; color: var(--mat-sys-primary); }
+    .opened-text { display: flex; flex-direction: column; min-width: 0; }
+    .opened-label { font: var(--mat-sys-label-small); color: var(--mat-sys-on-surface-variant); }
+    .opened-page { font-weight: 500; }
     .results { display: flex; flex-direction: column; gap: 6px; }
     .result {
       border: 1px solid var(--mat-sys-outline-variant);
@@ -193,6 +217,7 @@ const MAX_TABLE_ROWS = 15;
 export class AssistantReply {
   readonly response = input.required<AskResponse>();
 
+  protected readonly pages = inject(PageOpener);
   protected readonly icons = ENTITY_ICONS;
   protected readonly link = entityLink;
 

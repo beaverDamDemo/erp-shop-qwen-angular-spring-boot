@@ -1,5 +1,6 @@
 package com.portfolio.erpqwen.computerpartsshop.assistant;
 
+import com.portfolio.erpqwen.computerpartsshop.assistant.AssistantDtos.Navigation;
 import com.portfolio.erpqwen.computerpartsshop.assistant.AssistantDtos.ResultItem;
 import com.portfolio.erpqwen.computerpartsshop.assistant.AssistantDtos.TableData;
 import com.portfolio.erpqwen.computerpartsshop.assistant.AssistantDtos.ToolStep;
@@ -20,6 +21,16 @@ final class AssistantTrace {
     private final List<ToolStep> steps = new ArrayList<>();
     private final List<List<ResultItem>> stepResults = new ArrayList<>();
     private TableData table;
+    private Navigation navigation;
+
+    /** Keeps the page the model asked to open; the last one wins. */
+    synchronized void navigate(Navigation navigation) {
+        this.navigation = navigation;
+    }
+
+    synchronized Navigation navigation() {
+        return navigation;
+    }
 
     synchronized boolean limitReached() {
         return steps.size() >= MAX_STEPS;

@@ -12,6 +12,7 @@ const EXAMPLES = [
   'Which of our items uses a 120 mm x 25 mm 12V fan?',
   'Find me a white computer case that was sold in the past week.',
   'Which 5 customers spent the most this year?',
+  'Open the unpaid invoices from the last 30 days.',
 ];
 
 /** The AI assistant chat, shown in the slide-out panel on the right. */

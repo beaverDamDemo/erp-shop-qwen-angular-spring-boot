@@ -2,6 +2,7 @@ import { HttpClient, type HttpErrorResponse } from '@angular/common/http';
 import { Injectable, inject, signal } from '@angular/core';
 import type { AskResponse, AssistantStatus, Turn } from '../../core/api/assistant';
 import { problemMessage } from '../../shared/problem';
+import { PageOpener } from './page-opener';
 
 export interface ChatMessage {
   role: 'user' | 'assistant';
@@ -17,6 +18,7 @@ export interface ChatMessage {
 @Injectable({ providedIn: 'root' })
 export class AssistantService {
   private readonly http = inject(HttpClient);
+  private readonly pages = inject(PageOpener);
 
   readonly open = signal(false);
   readonly messages = signal<ChatMessage[]>([]);
@@ -47,6 +49,7 @@ export class AssistantService {
       next: (response) => {
         this.messages.update((list) => [...list, { role: 'assistant', text: response.answer, response }]);
         this.busy.set(false);
+        if (response.navigation) this.pages.open(response.navigation);
       },
       error: (error: HttpErrorResponse) => {
         const message = problemMessage(error, 'The assistant could not answer. Please try again.');
