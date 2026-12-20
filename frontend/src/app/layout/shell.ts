@@ -8,6 +8,8 @@ import { MatToolbarModule } from '@angular/material/toolbar';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { AuthService } from '../core/auth/auth.service';
+import { AssistantPanel } from '../features/assistant/assistant-panel';
+import { AssistantService } from '../features/assistant/assistant.service';
 
 interface NavItem {
   path: string;
@@ -29,12 +31,18 @@ interface NavItem {
     MatSidenavModule,
     MatToolbarModule,
     MatTooltipModule,
+    AssistantPanel,
   ],
   template: `
     <mat-toolbar class="topbar">
       <mat-icon class="logo">memory</mat-icon>
       <span class="brand">Mythic Chipworks</span>
       <span class="spacer"></span>
+      <button mat-stroked-button class="assistant-toggle" (click)="assistant.toggle()"
+              [attr.aria-pressed]="assistant.open()">
+        <mat-icon>auto_awesome</mat-icon>
+        Ask the assistant
+      </button>
       <span class="user">{{ auth.user()?.displayName }} · {{ auth.user()?.role | titlecase }}</span>
       <button mat-icon-button matTooltip="Sign out" (click)="auth.logout()">
         <mat-icon>logout</mat-icon>
@@ -56,6 +64,10 @@ interface NavItem {
       <mat-sidenav-content class="content">
         <router-outlet />
       </mat-sidenav-content>
+      <mat-sidenav position="end" mode="side" class="assistant" [opened]="assistant.open()"
+                   (closedStart)="assistant.open.set(false)">
+        <app-assistant-panel />
+      </mat-sidenav>
     </mat-sidenav-container>
   `,
   styles: `
@@ -67,10 +79,18 @@ interface NavItem {
     .container { flex: 1; }
     .sidenav { width: 230px; border-right: 1px solid var(--mat-sys-outline-variant); }
     .content { padding: 24px; }
+    .assistant { width: 440px; border-left: 1px solid var(--mat-sys-outline-variant); }
+    .assistant-toggle.mat-mdc-outlined-button {
+      color: var(--mat-sys-on-primary);
+      border-color: color-mix(in srgb, var(--mat-sys-on-primary) 70%, transparent);
+      margin-right: 12px;
+    }
+    .assistant-toggle[aria-pressed='true'] { background: color-mix(in srgb, var(--mat-sys-on-primary) 18%, transparent); }
   `,
 })
 export class Shell {
   protected readonly auth = inject(AuthService);
+  protected readonly assistant = inject(AssistantService);
 
   protected readonly nav: NavItem[] = [
     { path: '/', label: 'Overview', icon: 'dashboard' },

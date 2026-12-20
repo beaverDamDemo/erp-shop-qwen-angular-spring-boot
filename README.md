@@ -25,8 +25,9 @@ cd backend && ./mvnw spring-boot:run
 # 3. Frontend on http://localhost:4300
 cd frontend && npm install && npx ng serve
 
-# 4. For the assistant
+# 4. For the assistant: the model, plus a copy of it with a 16k context window
 ollama pull qwen3:4b
+ollama create erp-qwen3:4b -f ollama/erp-qwen3-4b.Modelfile
 ```
 
 Sign in with `manager` / `manager` or `sales` / `sales`.
@@ -37,4 +38,11 @@ The backend fills an empty database with a year of generated shop history. To re
 cd backend && ./mvnw spring-boot:run -Dspring-boot.run.arguments=--erp.seed.mode=reset
 ```
 
-The model is set with `ERP_AI_MODEL` (default `qwen3:4b`; e.g. `qwen3:8b`, `qwen3:14b`).
+## The assistant
+
+Open it with **Ask the assistant** in the top bar. It answers questions such as "Who was the customer that bought about 1 month ago 10 units of Noctua NF-A12x25 from us?", "Which of our items uses a 120 mm x 25 mm 12V fan?" or "Which 5 customers spent the most this year?".
+
+- The model calls typed tools (`findProducts`, `findSales`, `findProductsUsingComponent`) that run fixed, parameterised SQL; for anything else it writes a `SELECT` (`runSql`) that runs on a read-only database login.
+- The records it finds appear as clickable cards; **How I found this** shows every tool call, its arguments and the SQL.
+- The model is set with `ERP_AI_MODEL` (default `erp-qwen3:4b`). Ollama's default context window (4096 tokens) is too small for the tools and their results and silently drops half the conversation, hence the Modelfile. For another size, copy the Modelfile, change `FROM` (e.g. `qwen3:8b`) and set `ERP_AI_MODEL` to the new name.
+- Answers take about 10–45 seconds on a 12 GB GPU: Qwen 3 thinks before each tool call.

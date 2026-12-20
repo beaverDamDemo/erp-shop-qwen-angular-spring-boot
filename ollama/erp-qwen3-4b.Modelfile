@@ -1,0 +1,6 @@
+# qwen3:4b with a context window big enough for the assistant's tools and results.
+# Ollama's default (4096 tokens) is too small: it silently drops half the conversation.
+# Create it once (after `ollama pull qwen3:4b`):
+#   ollama create erp-qwen3:4b -f ollama/erp-qwen3-4b.Modelfile
+FROM qwen3:4b
+PARAMETER num_ctx 16384

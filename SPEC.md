@@ -1,6 +1,6 @@
 # ERP Shop + Local Qwen — Project Spec
 
-Status: **scaffold, schema, seed data, all ERP screens, Receive delivery and the overview done.** Next: the AI assistant. This file records every decision made so far. Read it before starting work.
+Status: **scaffold, schema, seed data, all ERP screens, Receive delivery, the overview and the AI assistant done.** Next: polish and the recording (section 10). This file records every decision made so far. Read it before starting work.
 
 ## 1. Goal
 
@@ -35,7 +35,7 @@ A portfolio demo ERP for a small **computer parts shop**. It has a classic ERP U
 
 - Atomic Chat is **not used**. The backend talks to Ollama directly. Keep the LLM connection OpenAI-compatible so the provider can be swapped by changing config.
 - Installed versions (checked 2026-12-19): Java 25, Node 24.15, npm 12.2, Angular CLI 22.3.2, Docker 29.9, Ollama 0.40.24.
-- **No Qwen models are downloaded in Ollama yet.**
+- Ollama 0.40.25 (2026-12-20) with `qwen3:4b` pulled, plus `erp-qwen3:4b` = the same weights with a 16k context (`ollama/erp-qwen3-4b.Modelfile`). Runs 100 % on the GPU (about 3–5 GB).
 
 ## 4. Naming
 
@@ -124,11 +124,23 @@ Database names use underscores, not dashes (dashes would need quoting), and stay
 - The UI also shows **which tool or SQL the assistant ran**, for transparency in the recording.
 - A possible later step: the assistant can trigger **navigation and filtering only**. It **never changes data**.
 
+### 8a. As built (2026-12-20)
+
+- Backend package `assistant`: `POST /api/assistant/ask` (`{question, history}`) returns `{answer, results, table, steps, model, durationMs}`; `GET /api/assistant/status` says whether Ollama is reachable and the model is installed.
+- Tools (`AssistantTools`, a new instance per question): `findProducts`, `findSales` (`aroundDaysAgo` adds a ±25 % / at least ±4 day margin; `withinLastDays`), `findProductsUsingComponent` (pre-built PCs whose bill of materials contains the part, cases/coolers that come with fans of the size, and pre-built PCs using those), `runSql`. The first three run fixed parameterised SQL on the app login; `runSql` runs on the read-only login through its own small pool (`ReadOnlySql`), one `SELECT`/`WITH` only, wrapped in `LIMIT 50`.
+- Result cards: the records of the last tool call that found something. SQL rows become cards when they have `*_id` columns; otherwise the rows come back as a table.
+- At most 6 tool calls per question. Up to 6 earlier messages are sent along for follow-ups.
+- **Thinking:** `qwen3:4b` cannot really switch thinking off (`reasoning_effort: none` only moves the reasoning into the answer text). Left on: Ollama returns it separately and the answer stays clean; `<think>` and stray `<record>`-style blocks are stripped anyway. Temperature 0.6 (recommended for thinking mode).
+- **Context:** Ollama defaults to 4096 tokens and silently drops half the prompt when a question needs more (seen in its log as "context shift … truncated"). The OpenAI-compatible API ignores `num_ctx`, so the model comes from a Modelfile with `num_ctx 16384`. Questions use about 4–6k prompt tokens.
+- Spring AI 2.1.1's OpenAI module uses the official OpenAI Java SDK: `base-url` must end in `/v1`. Timeout 180 s, no retries.
+- Tested: the three example questions (correct, 13–45 s), top customers and units per supplier (SQL fallback), a follow-up ("what else did that customer buy"), a delete request (refused), a question with no match (says so).
+- UI: "Ask the assistant" in the top bar opens a 440 px side panel (stays open while navigating; the chat lives in a root service). Example questions, a seconds counter while thinking, answers with clickable cards and related links, SQL table, and an expandable "How I found this" with each tool call, its arguments and SQL.
+
 ## 9. Resolved decisions
 
 1. The names in section 4 are confirmed: short `frontend/` and `backend/` folders, long names for the database, logins, package and build metadata.
 2. The fictional shop is called **Mythic Chipworks** (title only).
-3. Config default model is `qwen3:4b` (the one being downloaded); `qwen3:8b` / `qwen3:14b` are alternatives via `ERP_AI_MODEL`.
+3. Config default model is `erp-qwen3:4b` (`qwen3:4b` with a 16k context); larger sizes via a copied Modelfile and `ERP_AI_MODEL`.
 4. Angular CLI is updated to 22.3.2.
 5. The UI is view only, plus the Receive delivery page (see section 7). Layout, tables, theme and roles as in section 7 (decided 2026-12-20).
 
@@ -151,5 +163,5 @@ Database names use underscores, not dashes (dashes would need quoting), and stay
    - ~~Receive delivery page~~ Done (`/deliveries/new`; `POST /api/deliveries`, `POST /api/products` for quick-create). JPA entities in `domain/` (Product, SupplierDelivery + lines, StockMovement), ID sequences from `V3__id_sequences.sql` (the seeder resyncs them after seeding). Products are row-locked while stock changes; delivery numbers and SKUs are generated under an advisory lock. Validation errors come back as problem details (`detail` = readable message).
    - ~~Overview page~~ Done (`GET /api/overview`). Four figure cards that link to the filtered lists (sales today, last 7 days vs the previous 7, unpaid invoices, low stock), a 30-day sales-per-day column chart with hover/keyboard tooltips and a table view, and the latest invoices, latest deliveries and the products running lowest. "Today" is the server's date, so on a day without invoices the today card shows €0.
    - AG Grid is registered in `shared/grid.ts`, not `main.ts`, so the first download stays at ~320 kB and the production build meets its size budget.
-   - **Next:** step 6.
-6. Integrate the AI assistant with Ollama/Qwen and test it on the example questions.
+6. ~~Integrate the AI assistant with Ollama/Qwen and test it on the example questions.~~ Done (section 8a).
+7. **Next:** try `qwen3:8b` for answer quality vs speed; optionally let the assistant navigate/filter lists; reseed (`--erp.seed.mode=reset`) and record the demo.

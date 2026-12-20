@@ -199,13 +199,14 @@ interface Overview {
   styles: `
     .subtitle { color: var(--mat-sys-on-surface-variant); margin-top: 4px; }
     .error { color: var(--mat-sys-error); }
-    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px; }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-bottom: 16px; }
     .card-link { text-decoration: none; color: inherit; display: block; border-radius: 12px; }
     .card-link:hover app-stat-card, .card-link:focus-visible app-stat-card { filter: brightness(0.97); }
     .section { margin-bottom: 16px; }
     mat-card-header { align-items: center; }
     mat-card-header .spacer { flex: 1; }
-    .columns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 24px; }
+    /* minmax(0, ...) lets long names shrink and ellipsize; narrower screens (or the assistant panel) wrap. */
+    .columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 12px; margin-bottom: 24px; }
     .rows { list-style: none; margin: 8px 0 0; padding: 0; }
     .rows li { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0;
                border-bottom: 1px solid var(--mat-sys-outline-variant); }

@@ -29,12 +29,17 @@ spring:
   # so the backend runs fine while Ollama is off.
   ai:
     openai:
-      base-url: ${ERP_AI_BASE_URL:http://localhost:11434}
+      base-url: ${ERP_AI_BASE_URL:http://localhost:11434/v1}
       api-key: ${ERP_AI_API_KEY:ollama}
+      # A local model can take a while (it "thinks" before each tool call); a retry would only double the wait.
+      timeout: ${ERP_AI_TIMEOUT:180s}
+      max-retries: 0
       chat:
         options:
-          model: ${ERP_AI_MODEL:qwen3:4b}
-          temperature: 0.1
+          # qwen3:4b with a 16k context, see ollama/erp-qwen3-4b.Modelfile (Ollama's default 4k is too small).
+          model: ${ERP_AI_MODEL:erp-qwen3:4b}
+          # Qwen 3 is a thinking model: very low temperatures make it repeat itself.
+          temperature: 0.6
 
 server:
   port: 8080
