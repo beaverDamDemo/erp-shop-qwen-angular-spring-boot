@@ -6,7 +6,8 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatSelectModule } from '@angular/material/select';
-import { ActivatedRoute, Router } from '@angular/router';
+import { MatButtonModule } from '@angular/material/button';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AgGridAngular } from 'ag-grid-angular';
 import type { ColDef, GridApi, IRowNode, RowClickedEvent } from 'ag-grid-community';
 import type { DeliverySummary } from '../../core/api/documents';
@@ -22,12 +23,14 @@ import { PeriodSelect } from '../../shared/period-select';
   imports: [
     AgGridAngular,
     FormsModule,
+    MatButtonModule,
     MatFormFieldModule,
     MatIconModule,
     MatInputModule,
     MatProgressBarModule,
     MatSelectModule,
     PeriodSelect,
+    RouterLink,
   ],
   template: `
     <div class="page-header">
@@ -36,6 +39,7 @@ import { PeriodSelect } from '../../shared/period-select';
       <span class="summary">
         {{ shown().count }} deliveries · {{ shown().units }} units · <strong>{{ eur(shown().cost) }}</strong> excl. VAT
       </span>
+      <a mat-flat-button routerLink="/deliveries/new"><mat-icon>add</mat-icon>Receive delivery</a>
     </div>
 
     <div class="filters">

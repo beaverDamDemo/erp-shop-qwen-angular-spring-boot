@@ -1,6 +1,6 @@
 # ERP Shop + Local Qwen — Project Spec
 
-Status: **scaffold, schema, seed data and all read-only ERP screens done.** Next: Receive delivery page, overview. This file records every decision made so far. Read it before starting work.
+Status: **scaffold, schema, seed data, all ERP screens and Receive delivery done.** Next: overview page, then the AI assistant. This file records every decision made so far. Read it before starting work.
 
 ## 1. Goal
 
@@ -148,5 +148,6 @@ Database names use underscores, not dashes (dashes would need quoting), and stay
    - ~~Products list (AG Grid) and product detail page~~ Done. List filters live in the URL (`/products?stock=low&type=prebuilt&category=CASE&search=white`), so the overview can link to them.
    - ~~Customers and suppliers screens~~ Done (`/api/customers`, `/api/customers/{id}` plus `/invoices`, `/products`; `/api/suppliers`, `/api/suppliers/{id}` plus `/deliveries`, `/products`). Detail pages share `StatCard` and `ContactCard`; all grids use `listColDef` / `tabColDef` from `shared/grid.ts`.
    - ~~Invoices, deliveries and stock movements screens~~ Done (`/api/invoices`, `/api/invoices/{id}` with lines; `/api/deliveries`, `/api/deliveries/{id}` with lines; `/api/stock-movements?productId=`). Lists have a period filter (`?period=today|7d|30d|12m`) and a running total of the visible rows; the product page has a Stock movements tab. Filters are in the URL via `shared/list-state.ts`.
-   - **Next:** the Receive delivery page (JPA entities + ID sequences for the write path), then the overview page (can link to `/invoices?period=7d`, `/products?stock=low`, `/deliveries?period=7d`).
+   - ~~Receive delivery page~~ Done (`/deliveries/new`; `POST /api/deliveries`, `POST /api/products` for quick-create). JPA entities in `domain/` (Product, SupplierDelivery + lines, StockMovement), ID sequences from `V3__id_sequences.sql` (the seeder resyncs them after seeding). Products are row-locked while stock changes; delivery numbers and SKUs are generated under an advisory lock. Validation errors come back as problem details (`detail` = readable message).
+   - **Next:** the overview page (can link to `/invoices?period=7d`, `/products?stock=low`, `/deliveries?period=7d`, `/deliveries/new`).
 6. Integrate the AI assistant with Ollama/Qwen and test it on the example questions.

@@ -64,6 +64,11 @@ export const routes: Routes = [
         loadComponent: () => import('./features/deliveries/delivery-list').then((m) => m.DeliveryList),
       },
       {
+        path: 'deliveries/new',
+        title: 'Receive delivery · Mythic Chipworks',
+        loadComponent: () => import('./features/deliveries/receive-delivery').then((m) => m.ReceiveDelivery),
+      },
+      {
         path: 'deliveries/:id',
         title: 'Supplier delivery · Mythic Chipworks',
         loadComponent: () => import('./features/deliveries/delivery-detail').then((m) => m.DeliveryDetail),
