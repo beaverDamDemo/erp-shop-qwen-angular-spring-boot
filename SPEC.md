@@ -71,7 +71,7 @@ Database names use underscores, not dashes (dashes would need quoting), and stay
 
 ## 5b. Local machine notes
 
-- **Avast HTTPS scanning** re-signs TLS certificates. Node already trusts it (`NODE_EXTRA_CA_CERTS`); Java/Maven needs `MAVEN_OPTS=-Djavax.net.ssl.trustStoreType=Windows-ROOT` or downloads fail with "PKIX path building failed".
+- **Avast HTTPS scanning** re-signs TLS certificates. Node already trusts it (`NODE_EXTRA_CA_CERTS`); Java/Maven needs `MAVEN_OPTS=-Djavax.net.ssl.trustStoreType=Windows-ROOT` or downloads fail with "PKIX path building failed". It is set as a Windows user environment variable (2026-12-20); an Avast URL exception alone did not help.
 
 ## 6. Seed data (generated)
 
@@ -130,7 +130,6 @@ Database names use underscores, not dashes (dashes would need quoting), and stay
 
 ## 9a. Open items (as of 2026-12-19, end of day)
 
-- Avast: a URL exception for repo.maven.apache.org did not stop the PKIX error (tested 2026-12-20). Fix: set `MAVEN_OPTS=-Djavax.net.ssl.trustStoreType=Windows-ROOT` as a Windows user env var. Until then, pass it inline.
 - Backend JAR is 175 MB (probably Spring AI's transitive dependencies). Check later; harmless locally.
 - Product specs are approximate (real names, plausible details); fine for the demo.
 
