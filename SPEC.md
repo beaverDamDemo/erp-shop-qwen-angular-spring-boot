@@ -1,6 +1,6 @@
 # ERP Shop + Local Qwen — Project Spec
 
-Status: **scaffold, business schema and seed data done.** Next: ERP screens. This file records every decision made so far. Read it before starting work.
+Status: **scaffold, schema, seed data and the products screens done.** Next: the other ERP screens. This file records every decision made so far. Read it before starting work.
 
 ## 1. Goal
 
@@ -143,5 +143,8 @@ Database names use underscores, not dashes (dashes would need quoting), and stay
 2. ~~Settle the remaining open questions.~~ Done (Maven, git, real brands, backdated seed, JWT).
 3. ~~Scaffold the backend, frontend, database and the user/login setup.~~ Done (Spring Boot 4.2.1, Spring AI 2.1.1, Angular 22.3, Material 22.3, AG Grid 37).
 4. ~~Build the schema and the seed data generator.~~ Done.
-5. Build the ERP screens. **Start here next session:** backend read API for products (list with filters + detail with deliveries, sales history, parts / used-in), then the AG Grid products list and the product detail page; then customers, suppliers, invoices, deliveries, stock movements, the Receive delivery page, and the overview page (recent sales, low stock, recent deliveries). Entities are not written yet (seeder uses JDBC); JPA runs with `ddl-auto: validate`.
+5. Build the ERP screens.
+   - ~~Products read API~~ Done (`/api/products` with optional `category`, `search`, `lowStock`, `prebuilt`; `/api/products/{id}` plus `/deliveries`, `/sales`, `/parts`, `/used-in`; `/api/categories`). Reads use plain SQL (`JdbcClient`) returning records; JPA entities come with the Receive delivery write path (step 4 below), together with ID sequences (business tables have no sequences yet).
+   - ~~Products list (AG Grid) and product detail page~~ Done. List filters live in the URL (`/products?stock=low&type=prebuilt&category=CASE&search=white`), so the overview can link to them.
+   - **Next:** customers, suppliers, invoices, deliveries and stock movements screens (list + detail; links from the product tabs already point at `/invoices/:id`, `/customers/:id`, `/suppliers/:id`, `/deliveries/:id`, currently placeholders); then the Receive delivery page; then the overview page.
 6. Integrate the AI assistant with Ollama/Qwen and test it on the example questions.
