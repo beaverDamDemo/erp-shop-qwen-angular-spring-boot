@@ -1,7 +1,7 @@
 import { inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { type ColDef, type ICellRendererParams, type ValueFormatterParams, themeQuartz } from 'ag-grid-community';
-import { formatDate, formatEur } from './format';
+import { formatCode, formatDate, formatEur } from './format';
 
 /** AG Grid theme matched to the Angular Material colours and font. */
 export const gridTheme = themeQuartz.withParams({
@@ -72,3 +72,23 @@ export function linkColumn<T>(link: (row: T) => unknown[]): ColumnPreset {
     },
   };
 }
+
+/** Column for enum codes such as OPEN or BANK_TRANSFER, shown as "Open", "Bank transfer". */
+export const codeColumn: ColumnPreset = {
+  valueFormatter: (p: ValueFormatterParams) => formatCode(p.value),
+  filterParams: { valueFormatter: (p: ValueFormatterParams) => formatCode(p.value) },
+};
+
+/**
+ * Column defaults for every grid: sortable, filterable, resizable. The filter icon stays out of
+ * the header (it costs too much width); filters open from the column menu on hover.
+ */
+export const listColDef: ColDef = {
+  sortable: true,
+  filter: true,
+  resizable: true,
+  suppressHeaderFilterButton: true,
+};
+
+/** Same for the grids inside detail-page tabs, whose columns share the width. */
+export const tabColDef: ColDef = { ...listColDef, flex: 1 };

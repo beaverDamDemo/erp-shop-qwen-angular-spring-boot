@@ -12,7 +12,7 @@ import { AgGridAngular } from 'ag-grid-angular';
 import type { ColDef, GridApi, GridReadyEvent, IRowNode, RowClickedEvent } from 'ag-grid-community';
 import type { Category, ProductListItem } from '../../core/api/products';
 import { describeAttributes, summarizeAttributes } from '../../shared/format';
-import { eurColumn, gridTheme, linkColumn, numberColumn } from '../../shared/grid';
+import { eurColumn, gridTheme, linkColumn, listColDef, numberColumn } from '../../shared/grid';
 
 type StockFilter = 'all' | 'low';
 type TypeFilter = 'all' | 'prebuilt' | 'parts';
@@ -160,7 +160,7 @@ export class ProductList {
     { field: 'reorderLevel', headerName: 'Reorder at', width: 135, ...numberColumn },
   ];
 
-  protected readonly defaultColDef: ColDef = { sortable: true, filter: true, resizable: true };
+  protected readonly defaultColDef = listColDef;
 
   protected readonly rowId = (p: { data: ProductListItem }) => String(p.data.id);
 

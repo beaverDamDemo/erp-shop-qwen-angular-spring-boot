@@ -10,7 +10,7 @@ import { AgGridAngular } from 'ag-grid-angular';
 import type { ColDef } from 'ag-grid-community';
 import type { BomLink, ProductDelivery, ProductDetail as Detail, ProductSale } from '../../core/api/products';
 import { describeAttributes, formatDate, formatEur } from '../../shared/format';
-import { dateColumn, eurColumn, gridTheme, linkColumn, numberColumn } from '../../shared/grid';
+import { dateColumn, eurColumn, gridTheme, linkColumn, numberColumn, tabColDef } from '../../shared/grid';
 
 /** Product detail: the main screen. Header with stock and prices, specs, and history tabs. */
 @Component({
@@ -187,7 +187,7 @@ export class ProductDetail {
     (this.parts.value() ?? []).reduce((sum, part) => sum + part.price * part.quantity, 0),
   );
 
-  protected readonly defaultColDef: ColDef = { sortable: true, filter: true, resizable: true, flex: 1 };
+  protected readonly defaultColDef = tabColDef;
 
   protected readonly deliveryColumns: ColDef<ProductDelivery>[] = [
     { field: 'deliveryDate', headerName: 'Date', ...dateColumn, sort: 'desc' },
@@ -232,7 +232,7 @@ export class ProductDetail {
   ];
 
   protected readonly bomColumns: ColDef<BomLink>[] = [
-    { field: 'sku', headerName: 'SKU' },
+    { field: 'sku', headerName: 'SKU', minWidth: 175 },
     { field: 'name', headerName: 'Name', flex: 3, ...linkColumn<BomLink>((b) => ['/products', b.productId]) },
     { field: 'categoryName', headerName: 'Category' },
     { field: 'quantity', headerName: 'Qty', ...numberColumn },

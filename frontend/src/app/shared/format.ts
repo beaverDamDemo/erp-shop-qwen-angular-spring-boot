@@ -82,3 +82,10 @@ export function summarizeAttributes(attributes: Record<string, unknown>): string
     .filter((v): v is string => !!v && v !== '–')
     .join(' · ');
 }
+
+/** BANK_TRANSFER -> "Bank transfer", OPEN -> "Open". */
+export function formatCode(value: string | null | undefined): string {
+  if (!value) return '';
+  const text = value.toLowerCase().replace(/_/g, ' ');
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
