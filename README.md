@@ -6,6 +6,40 @@ Angular + Angular Material + AG Grid · Spring Boot + Spring AI · PostgreSQL ·
 
 > **Status: localhost only.** There is no hosted demo. The app runs on a local machine against a local PostgreSQL database (in Docker), and the AI model runs locally in Ollama. All shop data is generated demo data; the passwords and secrets in the config are local-development defaults.
 
+![The assistant answers who bought 10 Noctua fans a month ago, and its result card opens the invoice](docs/screenshots/assistant-demo.gif)
+
+*Asking the assistant a question in plain English. The answer links to the records it found; clicking the card opens the invoice. The model's thinking time (about 25 s here) is cut from the recording.*
+
+## What it does
+
+Mythic Chipworks is a made-up shop that sells computer parts and assembles its own pre-built PCs. The app is its back office:
+
+- **Overview**: today's and this week's sales, unpaid invoices, low stock, a 30-day sales chart and the latest documents.
+- **Products, customers, suppliers, sales invoices, supplier deliveries and stock movements**: searchable, filterable lists (filters are kept in the URL, so every view can be linked to) and a detail page for every record.
+- **Receive delivery**: enter the goods a supplier brought in. Prices are prefilled from the last purchase, a product never stocked before can be created on the spot, and saving adds the units to stock.
+- **AI assistant**: answers questions about the shop's data, such as "who bought this a month ago?" or "which of our PCs use this fan?", with links to the records it used.
+
+The database holds about 1,000 products and a year of generated sales and deliveries.
+
+## Screenshots
+
+| | |
+|---|---|
+| ![Overview page with key figures, a 30-day sales chart and the latest invoices, deliveries and low-stock products](docs/screenshots/overview.png) | ![Product list filtered to graphics cards](docs/screenshots/products.png) |
+| **Overview.** Each figure links to the matching filtered list. | **Products.** Search, category, stock and type filters. |
+| ![Pre-built PC detail page showing its specifications and the nine parts it is assembled from](docs/screenshots/product-detail.png) | ![Sales invoice with customer, payment status and invoice lines](docs/screenshots/invoice.png) |
+| **A pre-built PC** and the parts it is assembled from. | **A sales invoice.** |
+| ![Receive delivery form with a supplier and three products filled in](docs/screenshots/receive-delivery.png) | ![Assistant listing pre-built PCs that use a 120 mm 12 V fan, each with the fan it contains](docs/screenshots/assistant-tools.png) |
+| **Receive delivery.** The last price paid is shown under each cost. | **Assistant, tool calling:** "Which products use a 120 mm 12V fan that is 25 mm thick?" |
+| ![Assistant answering the top 5 customers by revenue with a table and the SQL query it wrote](docs/screenshots/assistant-sql.png) | |
+| **Assistant, own SQL:** for questions the tools don't cover, the model writes a `SELECT`, which runs on a read-only login. **How I found this** shows the query. | |
+
+## How it is built
+
+- **Frontend:** Angular 22 (standalone components and signals), Angular Material and AG Grid.
+- **Backend:** Spring Boot 4 on Java 25, JWT sign-in with two roles (manager and sales), Flyway migrations, PostgreSQL with product specifications stored as JSONB.
+- **Assistant:** Spring AI talks to a Qwen 3 model that runs locally in Ollama, so no data leaves the machine. The model picks from typed tools that run fixed, parameterised SQL. When none fits, it writes its own query, which runs on a separate database login that can only read, cannot see user accounts and stops after 5 seconds.
+
 | Folder | Contents |
 |---|---|
 | `frontend/` | Angular app |
