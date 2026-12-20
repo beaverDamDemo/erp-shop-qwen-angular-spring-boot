@@ -10,7 +10,7 @@ A portfolio demo ERP for a small **computer parts shop**. It has a classic ERP U
 - The final result is shown through a **screen recording / screenshots**.
 - Example questions the assistant must handle:
   - "Who was the customer that bought about 1 month ago 10 units of X from us?"
-  - "Which of our items uses a 120 mm x 20 mm 12V fan?"
+  - "Which of our items uses a 120 mm x 25 mm 12V fan?"
   - "Find me a white computer case that was sold in the past week."
 
 ## 2. Domain
@@ -106,6 +106,10 @@ Database names use underscores, not dashes (dashes would need quoting), and stay
 - **Customers**, **Suppliers**, **Sales invoices**, **Supplier deliveries / purchases**, **Stock movements**
 - **AI Assistant**: a chat panel available from anywhere in the app.
 - **No separate admin panel.**
+- **View only**, with one exception: a **Receive delivery** page. When a supplier brings goods, the user enters the supplier, the delivery date and lines (existing product, quantity, purchase price). Saving creates the supplier delivery and its stock movements, and stock on hand goes up. Nothing else in the UI changes data.
+- Layout: left side menu (Overview, Products, Customers, Suppliers, Invoices, Deliveries, Stock movements), top bar with the user and logout, AI assistant as a slide-out panel on the right.
+- Tables: AG Grid loads all rows and filters in the browser (data volumes are small).
+- Theme: light Angular Material theme. Roles: manager and sales see the same screens.
 
 ## 8. AI assistant design
 
@@ -120,8 +124,15 @@ Database names use underscores, not dashes (dashes would need quoting), and stay
 
 1. The names in section 4 are confirmed: short `frontend/` and `backend/` folders, long names for the database, logins, package and build metadata.
 2. The fictional shop is called **Mythic Chipworks** (title only).
-3. Use `qwen3:8b` as the default model for the portfolio demo.
+3. Config default model is `qwen3:4b` (the one being downloaded); `qwen3:8b` / `qwen3:14b` are alternatives via `ERP_AI_MODEL`.
 4. Angular CLI is updated to 22.3.2.
+5. The UI is view only, plus the Receive delivery page (see section 7). Layout, tables, theme and roles as in section 7 (decided 2026-12-20).
+
+## 9a. Open items (as of 2026-12-19, end of day)
+
+- Avast: a URL exception for repo.maven.apache.org did not stop the PKIX error (tested 2026-12-20). Fix: set `MAVEN_OPTS=-Djavax.net.ssl.trustStoreType=Windows-ROOT` as a Windows user env var. Until then, pass it inline.
+- Backend JAR is 175 MB (probably Spring AI's transitive dependencies). Check later; harmless locally.
+- Product specs are approximate (real names, plausible details); fine for the demo.
 
 ## 10. Next steps
 
@@ -129,5 +140,5 @@ Database names use underscores, not dashes (dashes would need quoting), and stay
 2. ~~Settle the remaining open questions.~~ Done (Maven, git, real brands, backdated seed, JWT).
 3. ~~Scaffold the backend, frontend, database and the user/login setup.~~ Done (Spring Boot 4.2.1, Spring AI 2.1.1, Angular 22.3, Material 22.3, AG Grid 37).
 4. ~~Build the schema and the seed data generator.~~ Done.
-5. Build the ERP screens.
+5. Build the ERP screens. **Start here next session:** backend read API for products (list with filters + detail with deliveries, sales history, parts / used-in), then the AG Grid products list and the product detail page; then customers, suppliers, invoices, deliveries, stock movements, the Receive delivery page, and the overview page (recent sales, low stock, recent deliveries). Entities are not written yet (seeder uses JDBC); JPA runs with `ddl-auto: validate`.
 6. Integrate the AI assistant with Ollama/Qwen and test it on the example questions.
