@@ -8,14 +8,26 @@ import { MatTabsModule } from '@angular/material/tabs';
 import { RouterLink } from '@angular/router';
 import { AgGridAngular } from 'ag-grid-angular';
 import type { ColDef } from 'ag-grid-community';
+import type { StockMovement } from '../../core/api/documents';
 import type { BomLink, ProductDelivery, ProductDetail as Detail, ProductSale } from '../../core/api/products';
 import { describeAttributes, formatDate, formatEur } from '../../shared/format';
 import { dateColumn, eurColumn, gridTheme, linkColumn, numberColumn, tabColDef } from '../../shared/grid';
+import { StatCard } from '../../shared/stat-card';
+import { stockMovementColumns } from '../stock/stock-movement-columns';
 
 /** Product detail: the main screen. Header with stock and prices, specs, and history tabs. */
 @Component({
   selector: 'app-product-detail',
-  imports: [AgGridAngular, MatCardModule, MatChipsModule, MatIconModule, MatProgressBarModule, MatTabsModule, RouterLink],
+  imports: [
+    AgGridAngular,
+    MatCardModule,
+    MatChipsModule,
+    MatIconModule,
+    MatProgressBarModule,
+    MatTabsModule,
+    RouterLink,
+    StatCard,
+  ],
   template: `
     <a class="inline-link back" routerLink="/products"><mat-icon inline>arrow_back</mat-icon> Products</a>
 
@@ -42,59 +54,27 @@ import { dateColumn, eurColumn, gridTheme, linkColumn, numberColumn, tabColDef }
       </div>
 
       <div class="stats">
-        <mat-card appearance="outlined">
-          <mat-card-content>
-            <div class="stat-label">Retail price</div>
-            <div class="stat-value">{{ eur(p.price) }}</div>
-            <div class="stat-note">incl. 20 % VAT</div>
-          </mat-card-content>
-        </mat-card>
-        <mat-card appearance="outlined" [class.warn]="p.lowStock">
-          <mat-card-content>
-            <div class="stat-label">In stock</div>
-            <div class="stat-value">
-              {{ p.stockOnHand }}
-              @if (p.lowStock) {
-                <mat-icon class="warn-icon">warning</mat-icon>
-              }
-            </div>
-            <div class="stat-note">{{ p.lowStock ? 'Low stock · ' : '' }}reorder at {{ p.reorderLevel }}</div>
-          </mat-card-content>
-        </mat-card>
-        <mat-card appearance="outlined">
-          <mat-card-content>
-            @if (p.prebuilt) {
-              <div class="stat-label">Parts value</div>
-              <div class="stat-value">{{ parts.hasValue() ? eur(partsValue()) : '…' }}</div>
-              <div class="stat-note">parts at retail prices</div>
-            } @else {
-              <div class="stat-label">Last purchase price</div>
-              <div class="stat-value">{{ p.lastUnitCost == null ? '–' : eur(p.lastUnitCost) }}</div>
-              <div class="stat-note">{{ p.lastDeliveryDate ? 'delivered ' + date(p.lastDeliveryDate) : 'never delivered' }}</div>
-            }
-          </mat-card-content>
-        </mat-card>
-        <mat-card appearance="outlined">
-          <mat-card-content>
-            <div class="stat-label">Sold, last 12 months</div>
-            <div class="stat-value">{{ p.unitsSoldLast12Months }}</div>
-            <div class="stat-note">{{ p.lastSaleDate ? 'last sale ' + date(p.lastSaleDate) : 'not sold yet' }}</div>
-          </mat-card-content>
-        </mat-card>
-        <mat-card appearance="outlined">
-          <mat-card-content>
-            <div class="stat-label">{{ p.prebuilt ? 'Made by' : 'Default supplier' }}</div>
-            <div class="stat-value small">
-              @if (p.prebuilt) {
-                Assembled in-house
-              } @else if (p.defaultSupplier; as s) {
-                <a class="inline-link" [routerLink]="['/suppliers', s.id]">{{ s.name }}</a>
-              } @else {
-                –
-              }
-            </div>
-          </mat-card-content>
-        </mat-card>
+        <app-stat-card label="Retail price" [value]="eur(p.price)" note="incl. 20 % VAT" />
+        <app-stat-card label="In stock" [value]="p.stockOnHand" [warn]="p.lowStock"
+                       [note]="(p.lowStock ? 'Low stock · ' : '') + 'reorder at ' + p.reorderLevel" />
+        @if (p.prebuilt) {
+          <app-stat-card label="Parts value" [value]="parts.hasValue() ? eur(partsValue()) : '…'"
+                         note="parts at retail prices" />
+        } @else {
+          <app-stat-card label="Last purchase price" [value]="p.lastUnitCost == null ? '–' : eur(p.lastUnitCost)"
+                         [note]="p.lastDeliveryDate ? 'delivered ' + date(p.lastDeliveryDate) : 'never delivered'" />
+        }
+        <app-stat-card label="Sold, last 12 months" [value]="p.unitsSoldLast12Months"
+                       [note]="p.lastSaleDate ? 'last sale ' + date(p.lastSaleDate) : 'not sold yet'" />
+        @if (p.prebuilt) {
+          <app-stat-card label="Made by" value="Assembled in-house" [small]="true" />
+        } @else if (p.defaultSupplier; as s) {
+          <app-stat-card label="Default supplier" [small]="true">
+            <a class="inline-link" [routerLink]="['/suppliers', s.id]">{{ s.name }}</a>
+          </app-stat-card>
+        } @else {
+          <app-stat-card label="Default supplier" value="–" [small]="true" />
+        }
       </div>
 
       @if (specs().length || p.description) {
@@ -141,6 +121,10 @@ import { dateColumn, eurColumn, gridTheme, linkColumn, numberColumn, tabColDef }
             }
           </mat-tab>
         }
+        <mat-tab [label]="'Stock movements (' + (movements.value()?.length ?? '…') + ')'">
+          <ag-grid-angular class="tab-grid" [theme]="theme" [rowData]="movements.value() ?? []"
+                           [columnDefs]="movementColumns" [defaultColDef]="defaultColDef" />
+        </mat-tab>
       </mat-tab-group>
     }
   `,
@@ -149,12 +133,6 @@ import { dateColumn, eurColumn, gridTheme, linkColumn, numberColumn, tabColDef }
     .subtitle { color: var(--mat-sys-on-surface-variant); margin-top: 4px; }
     .error { color: var(--mat-sys-error); }
     .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-bottom: 16px; }
-    .stat-label { color: var(--mat-sys-on-surface-variant); font: var(--mat-sys-label-large); }
-    .stat-value { font: var(--mat-sys-headline-small); margin: 4px 0; display: flex; align-items: center; gap: 6px; }
-    .stat-value.small { font: var(--mat-sys-title-medium); }
-    .stat-note { color: var(--mat-sys-on-surface-variant); font: var(--mat-sys-body-small); }
-    .warn { border-color: var(--mat-sys-error); }
-    .warn .stat-value, .warn-icon { color: var(--mat-sys-error); }
     .specs { margin-bottom: 16px; }
     dl { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 8px 24px; margin: 8px 0 0; }
     dt { color: var(--mat-sys-on-surface-variant); font: var(--mat-sys-label-medium); }
@@ -181,6 +159,9 @@ export class ProductDetail {
   protected readonly usedIn = httpResource<BomLink[]>(() =>
     this.product.value()?.prebuilt === false ? `/api/products/${this.id()}/used-in` : undefined,
   );
+
+  protected readonly movements = httpResource<StockMovement[]>(() => `/api/stock-movements?productId=${this.id()}`);
+  protected readonly movementColumns = stockMovementColumns(false);
 
   protected readonly specs = computed(() => describeAttributes(this.product.value()?.attributes ?? {}));
   protected readonly partsValue = computed(() =>

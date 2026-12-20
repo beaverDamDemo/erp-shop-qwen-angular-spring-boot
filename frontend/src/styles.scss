@@ -66,3 +66,14 @@ a.inline-link {
     flex: 1;
   }
 }
+
+// Stock coming in / going out (grids and summaries).
+.qty-in {
+  color: #1b7f3b;
+  font-weight: 500;
+}
+
+.qty-out {
+  color: var(--mat-sys-error);
+  font-weight: 500;
+}

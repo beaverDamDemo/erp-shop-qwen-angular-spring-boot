@@ -11,6 +11,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { AgGridAngular } from 'ag-grid-angular';
 import type { ColDef, GridApi, GridReadyEvent, IRowNode, RowClickedEvent } from 'ag-grid-community';
 import type { Category, ProductListItem } from '../../core/api/products';
+import { syncQueryParams } from '../../shared/list-state';
 import { describeAttributes, summarizeAttributes } from '../../shared/format';
 import { eurColumn, gridTheme, linkColumn, listColDef, numberColumn } from '../../shared/grid';
 
@@ -165,9 +166,7 @@ export class ProductList {
   protected readonly rowId = (p: { data: ProductListItem }) => String(p.data.id);
 
   constructor() {
-    effect(() => {
-      this.router.navigate([], { relativeTo: this.route, queryParams: this.queryParams(), replaceUrl: true });
-    });
+    syncQueryParams(this.queryParams);
     // Re-run the toggle/category filters whenever one changes.
     effect(() => {
       this.category();

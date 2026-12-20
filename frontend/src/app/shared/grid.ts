@@ -1,7 +1,7 @@
 import { inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { type ColDef, type ICellRendererParams, type ValueFormatterParams, themeQuartz } from 'ag-grid-community';
-import { formatCode, formatDate, formatEur } from './format';
+import { formatCode, formatDate, formatDateTime, formatEur } from './format';
 
 /** AG Grid theme matched to the Angular Material colours and font. */
 export const gridTheme = themeQuartz.withParams({
@@ -43,6 +43,19 @@ export const dateColumn: ColumnPreset = {
     comparator: (filterDate: Date, cell: string) => {
       const cellTime = new Date(`${cell}T00:00:00`).getTime();
       return cellTime === filterDate.getTime() ? 0 : cellTime < filterDate.getTime() ? -1 : 1;
+    },
+  },
+};
+
+/** Timestamp column (ISO instant); filters by the local calendar day. */
+export const dateTimeColumn: ColumnPreset = {
+  filter: 'agDateColumnFilter',
+  valueFormatter: (p: ValueFormatterParams) => formatDateTime(p.value),
+  filterParams: {
+    comparator: (filterDate: Date, cell: string) => {
+      const d = new Date(cell);
+      const day = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+      return day === filterDate.getTime() ? 0 : day < filterDate.getTime() ? -1 : 1;
     },
   },
 };

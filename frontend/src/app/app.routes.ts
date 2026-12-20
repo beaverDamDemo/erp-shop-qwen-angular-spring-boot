@@ -1,13 +1,6 @@
 import { Routes } from '@angular/router';
 import { authGuard, guestGuard } from './core/auth/auth.guard';
 
-const placeholder = (path: string, title: string) => ({
-  path,
-  title: `${title} · Mythic Chipworks`,
-  data: { title },
-  loadComponent: () => import('./features/placeholder/placeholder').then((m) => m.Placeholder),
-});
-
 export const routes: Routes = [
   {
     path: 'login',
@@ -55,11 +48,31 @@ export const routes: Routes = [
         title: 'Supplier · Mythic Chipworks',
         loadComponent: () => import('./features/suppliers/supplier-detail').then((m) => m.SupplierDetail),
       },
-      placeholder('invoices', 'Sales invoices'),
-      placeholder('invoices/:id', 'Sales invoice'),
-      placeholder('deliveries', 'Supplier deliveries'),
-      placeholder('deliveries/:id', 'Supplier delivery'),
-      placeholder('stock-movements', 'Stock movements'),
+      {
+        path: 'invoices',
+        title: 'Sales invoices · Mythic Chipworks',
+        loadComponent: () => import('./features/invoices/invoice-list').then((m) => m.InvoiceList),
+      },
+      {
+        path: 'invoices/:id',
+        title: 'Sales invoice · Mythic Chipworks',
+        loadComponent: () => import('./features/invoices/invoice-detail').then((m) => m.InvoiceDetail),
+      },
+      {
+        path: 'deliveries',
+        title: 'Supplier deliveries · Mythic Chipworks',
+        loadComponent: () => import('./features/deliveries/delivery-list').then((m) => m.DeliveryList),
+      },
+      {
+        path: 'deliveries/:id',
+        title: 'Supplier delivery · Mythic Chipworks',
+        loadComponent: () => import('./features/deliveries/delivery-detail').then((m) => m.DeliveryDetail),
+      },
+      {
+        path: 'stock-movements',
+        title: 'Stock movements · Mythic Chipworks',
+        loadComponent: () => import('./features/stock/stock-movement-list').then((m) => m.StockMovementList),
+      },
     ],
   },
   { path: '**', redirectTo: '' },

@@ -11,6 +11,7 @@ import { AgGridAngular } from 'ag-grid-angular';
 import type { ColDef, GridApi, IRowNode, RowClickedEvent } from 'ag-grid-community';
 import type { CustomerSummary } from '../../core/api/partners';
 import { formatEur } from '../../shared/format';
+import { syncQueryParams } from '../../shared/list-state';
 import { codeColumn, dateColumn, eurColumn, gridTheme, linkColumn, listColDef, numberColumn } from '../../shared/grid';
 
 type TypeFilter = 'all' | 'BUSINESS' | 'INDIVIDUAL';
@@ -130,9 +131,7 @@ export class CustomerList {
   protected readonly defaultColDef = listColDef;
 
   constructor() {
-    effect(() => {
-      this.router.navigate([], { relativeTo: this.route, queryParams: this.queryParams(), replaceUrl: true });
-    });
+    syncQueryParams(this.queryParams);
     effect(() => {
       this.type();
       this.gridApi?.onFilterChanged();

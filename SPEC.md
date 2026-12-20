@@ -1,6 +1,6 @@
 # ERP Shop + Local Qwen — Project Spec
 
-Status: **scaffold, schema, seed data and the products screens done.** Next: the other ERP screens. This file records every decision made so far. Read it before starting work.
+Status: **scaffold, schema, seed data and all read-only ERP screens done.** Next: Receive delivery page, overview. This file records every decision made so far. Read it before starting work.
 
 ## 1. Goal
 
@@ -147,5 +147,6 @@ Database names use underscores, not dashes (dashes would need quoting), and stay
    - ~~Products read API~~ Done (`/api/products` with optional `category`, `search`, `lowStock`, `prebuilt`; `/api/products/{id}` plus `/deliveries`, `/sales`, `/parts`, `/used-in`; `/api/categories`). Reads use plain SQL (`JdbcClient`) returning records; JPA entities come with the Receive delivery write path (step 4 below), together with ID sequences (business tables have no sequences yet).
    - ~~Products list (AG Grid) and product detail page~~ Done. List filters live in the URL (`/products?stock=low&type=prebuilt&category=CASE&search=white`), so the overview can link to them.
    - ~~Customers and suppliers screens~~ Done (`/api/customers`, `/api/customers/{id}` plus `/invoices`, `/products`; `/api/suppliers`, `/api/suppliers/{id}` plus `/deliveries`, `/products`). Detail pages share `StatCard` and `ContactCard`; all grids use `listColDef` / `tabColDef` from `shared/grid.ts`.
-   - **Next:** invoices, deliveries and stock movements screens (list + detail; links already point at `/invoices/:id` and `/deliveries/:id`, currently placeholders); then the Receive delivery page; then the overview page.
+   - ~~Invoices, deliveries and stock movements screens~~ Done (`/api/invoices`, `/api/invoices/{id}` with lines; `/api/deliveries`, `/api/deliveries/{id}` with lines; `/api/stock-movements?productId=`). Lists have a period filter (`?period=today|7d|30d|12m`) and a running total of the visible rows; the product page has a Stock movements tab. Filters are in the URL via `shared/list-state.ts`.
+   - **Next:** the Receive delivery page (JPA entities + ID sequences for the write path), then the overview page (can link to `/invoices?period=7d`, `/products?stock=low`, `/deliveries?period=7d`).
 6. Integrate the AI assistant with Ollama/Qwen and test it on the example questions.
