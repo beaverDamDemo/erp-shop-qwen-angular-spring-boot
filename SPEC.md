@@ -28,7 +28,7 @@ A portfolio demo ERP for a small **computer parts shop**. It has a classic ERP U
 | Backend | Spring Boot (Java 25) + Spring Data JPA + Flyway + Spring Security + Spring AI |
 | Database | PostgreSQL 17.9 in the **existing Docker container `pg_db_local`** (port 5432) |
 | LLM | **Ollama** (already installed, port 11434), using its OpenAI-compatible API at `/v1` |
-| Model | Qwen, sized for a **12 GB GPU**: `qwen3:8b` as the default; `qwen3:4b` as the lighter option, `qwen3:14b` as the stronger one. The model is a config setting. |
+| Model | Qwen, sized for a **12 GB GPU**: `qwen3:4b` as the default (run as `erp-qwen3:4b`, the same model with a 16k context window; see section 8a); `qwen3:8b` and `qwen3:14b` as stronger options. The model is a config setting. |
 | Build | **Maven** for the backend, npm/Angular CLI for the frontend |
 | Auth | Spring Security with **JWT** tokens |
 | Version control | Git repository at the project root, branch `main` |
