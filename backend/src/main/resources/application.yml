@@ -8,6 +8,11 @@ spring:
     username: ${ERP_DB_APP_USER:erp_qwen_computer_parts_shop_app}
     password: ${ERP_DB_APP_PASSWORD:mythic_app_dev}
 
+  # Errors as RFC 9457 problem details; a 400's message is in "detail".
+  mvc:
+    problemdetails:
+      enabled: true
+
   jpa:
     open-in-view: false
     hibernate:

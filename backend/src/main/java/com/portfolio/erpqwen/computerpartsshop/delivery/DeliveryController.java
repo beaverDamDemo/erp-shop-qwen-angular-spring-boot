@@ -9,12 +9,16 @@ import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
-/** Supplier deliveries (goods received): list and detail with lines. Read only; receiving comes later. */
+/** Supplier deliveries (goods received): list, detail with lines, and receiving a new delivery. */
 @RestController
 @RequestMapping("/api/deliveries")
 public class DeliveryController {
@@ -59,9 +63,19 @@ public class DeliveryController {
             """;
 
     private final JdbcClient jdbc;
+    private final ReceiveDeliveryService receiving;
 
-    DeliveryController(JdbcClient jdbc) {
+    DeliveryController(JdbcClient jdbc, ReceiveDeliveryService receiving) {
         this.jdbc = jdbc;
+        this.receiving = receiving;
+    }
+
+    /** Receives goods: saves the delivery and raises stock. Answers 400 with a readable message if invalid. */
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public ReceiveDeliveryService.Received receive(@RequestBody ReceiveDeliveryService.ReceiveRequest request,
+            Authentication user) {
+        return receiving.receive(request, user.getName());
     }
 
     @GetMapping

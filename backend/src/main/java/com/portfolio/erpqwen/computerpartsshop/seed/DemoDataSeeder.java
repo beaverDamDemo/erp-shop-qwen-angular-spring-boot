@@ -63,12 +63,21 @@ class DemoDataSeeder implements ApplicationRunner {
                         + "sales_invoice, bom_item, product, customer, supplier, category");
             }
             write(g);
+            resyncIdSequences();
         });
         log.info("Seeded demo data in {} ms: {} products ({} pre-built), {} customers, {} invoices / {} lines, "
                         + "{} deliveries / {} lines, {} stock movements",
                 System.currentTimeMillis() - start, g.products.size(),
                 g.products.stream().filter(p -> p.prebuilt).count(), g.customers.size(), g.invoices.size(),
                 g.invoiceLines.size(), g.deliveries.size(), g.deliveryLines.size(), g.movements.size());
+    }
+
+    /** The seed writes explicit IDs; move the app's ID sequences past them (see V3__id_sequences.sql). */
+    private void resyncIdSequences() {
+        for (String table : List.of("product", "supplier_delivery", "supplier_delivery_line", "stock_movement")) {
+            jdbc.queryForObject("SELECT setval('" + table + "_id_seq', (SELECT coalesce(max(id), 0) + 1 FROM "
+                    + table + "), false)", Long.class);
+        }
     }
 
     private void write(DemoDataGenerator g) {
