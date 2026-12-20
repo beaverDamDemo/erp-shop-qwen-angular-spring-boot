@@ -1,6 +1,6 @@
 # ERP Shop + Local Qwen — Project Spec
 
-Status: **scaffold, schema, seed data, all ERP screens and Receive delivery done.** Next: overview page, then the AI assistant. This file records every decision made so far. Read it before starting work.
+Status: **scaffold, schema, seed data, all ERP screens, Receive delivery and the overview done.** Next: the AI assistant. This file records every decision made so far. Read it before starting work.
 
 ## 1. Goal
 
@@ -149,5 +149,7 @@ Database names use underscores, not dashes (dashes would need quoting), and stay
    - ~~Customers and suppliers screens~~ Done (`/api/customers`, `/api/customers/{id}` plus `/invoices`, `/products`; `/api/suppliers`, `/api/suppliers/{id}` plus `/deliveries`, `/products`). Detail pages share `StatCard` and `ContactCard`; all grids use `listColDef` / `tabColDef` from `shared/grid.ts`.
    - ~~Invoices, deliveries and stock movements screens~~ Done (`/api/invoices`, `/api/invoices/{id}` with lines; `/api/deliveries`, `/api/deliveries/{id}` with lines; `/api/stock-movements?productId=`). Lists have a period filter (`?period=today|7d|30d|12m`) and a running total of the visible rows; the product page has a Stock movements tab. Filters are in the URL via `shared/list-state.ts`.
    - ~~Receive delivery page~~ Done (`/deliveries/new`; `POST /api/deliveries`, `POST /api/products` for quick-create). JPA entities in `domain/` (Product, SupplierDelivery + lines, StockMovement), ID sequences from `V3__id_sequences.sql` (the seeder resyncs them after seeding). Products are row-locked while stock changes; delivery numbers and SKUs are generated under an advisory lock. Validation errors come back as problem details (`detail` = readable message).
-   - **Next:** the overview page (can link to `/invoices?period=7d`, `/products?stock=low`, `/deliveries?period=7d`, `/deliveries/new`).
+   - ~~Overview page~~ Done (`GET /api/overview`). Four figure cards that link to the filtered lists (sales today, last 7 days vs the previous 7, unpaid invoices, low stock), a 30-day sales-per-day column chart with hover/keyboard tooltips and a table view, and the latest invoices, latest deliveries and the products running lowest. "Today" is the server's date, so on a day without invoices the today card shows €0.
+   - AG Grid is registered in `shared/grid.ts`, not `main.ts`, so the first download stays at ~320 kB and the production build meets its size budget.
+   - **Next:** step 6.
 6. Integrate the AI assistant with Ollama/Qwen and test it on the example questions.

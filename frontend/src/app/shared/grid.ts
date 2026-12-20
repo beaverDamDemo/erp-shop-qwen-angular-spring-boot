@@ -1,7 +1,18 @@
 import { inject } from '@angular/core';
 import { Router } from '@angular/router';
-import { type ColDef, type ICellRendererParams, type ValueFormatterParams, themeQuartz } from 'ag-grid-community';
+import {
+  AllCommunityModule,
+  type ColDef,
+  type ICellRendererParams,
+  ModuleRegistry,
+  type ValueFormatterParams,
+  themeQuartz,
+} from 'ag-grid-community';
 import { formatCode, formatDate, formatDateTime, formatEur } from './format';
+
+// AG Grid Community: every free feature. Registered here rather than in main.ts, so the grid library is only
+// downloaded with the first page that shows a table (every grid page imports this file) and not at startup.
+ModuleRegistry.registerModules([AllCommunityModule]);
 
 /** AG Grid theme matched to the Angular Material colours and font. */
 export const gridTheme = themeQuartz.withParams({
