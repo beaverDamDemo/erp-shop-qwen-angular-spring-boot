@@ -4,6 +4,8 @@ A demo ERP for a fictional computer parts shop, with an AI assistant powered by 
 
 Angular + Angular Material + AG Grid · Spring Boot + Spring AI · PostgreSQL · Ollama / Qwen
 
+> **Status: localhost only.** There is no hosted demo. The app runs on a local machine against a local PostgreSQL database (in Docker), and the AI model runs locally in Ollama. All shop data is generated demo data; the passwords and secrets in the config are local-development defaults.
+
 | Folder | Contents |
 |---|---|
 | `frontend/` | Angular app |
