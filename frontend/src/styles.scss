@@ -37,3 +37,32 @@ body {
   height: 100%;
 }
 /* You can add global styles to this file, and also import other style files */
+
+// Links inside data grids and detail pages.
+a.grid-link,
+a.inline-link {
+  color: var(--mat-sys-primary);
+  text-decoration: none;
+  font-weight: 500;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+// Page heading row used by list and detail screens.
+.page-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 16px;
+
+  h1 {
+    font: var(--mat-sys-headline-small);
+    margin: 0;
+  }
+
+  .spacer {
+    flex: 1;
+  }
+}
