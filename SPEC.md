@@ -107,6 +107,10 @@ Database names use underscores, not dashes (dashes would need quoting), and stay
 - **AI Assistant**: a chat panel available from anywhere in the app.
 - **No separate admin panel.**
 - **View only**, with one exception: a **Receive delivery** page. When a supplier brings goods, the user enters the supplier, the delivery date and lines (existing product, quantity, purchase price). Saving creates the supplier delivery and its stock movements, and stock on hand goes up. Nothing else in the UI changes data.
+  - Both demo users may receive deliveries.
+  - When a product is picked, the purchase price is pre-filled with the last price paid for it (editable).
+  - **Quick-create product:** if the supplier brings an item the shop never stocked, a "New product" button in the form creates it (name, brand, category, SKU, retail price, reorder level, attributes) and adds it as a line.
+- Overview: cards for today's and the last 7 days' sales, the latest invoices and deliveries, and a low-stock list (stock on hand at or below the product's `reorder_level`).
 - Layout: left side menu (Overview, Products, Customers, Suppliers, Invoices, Deliveries, Stock movements), top bar with the user and logout, AI assistant as a slide-out panel on the right.
 - Tables: AG Grid loads all rows and filters in the browser (data volumes are small).
 - Theme: light Angular Material theme. Roles: manager and sales see the same screens.
